@@ -1,0 +1,7 @@
+# Tested on CPython 3.12, Linux x86_64 (CPU)
+numpy==2.3.5
+scipy==1.17.0
+pandas==2.2.3
+matplotlib==3.10.8
+jax[cpu]==0.6.2
+threadpoolctl==3.6.0

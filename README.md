@@ -2,38 +2,27 @@
 
 **ENM 5310 · Final project · Fall 2026**
 
-This project estimates the viscosity in the one-dimensional Burgers equation from sparse, noisy observations. It compares a PDE-constrained maximum a posteriori estimator with an inverse physics-informed neural network (PINN) on matched data.
+Can an inverse physics-informed neural network identify viscosity when only a few measurements resolve the sharpest part of the flow? This project compares the network with a numerical PDE-constrained MAP estimator on six sampling layouts at two noise levels.
+
+The median absolute relative viscosity error of the PINN fell from 40.13% at 1,000 L-BFGS-B steps to 10.27% at 6,000. The PDE solver's median was 4.47%. It had the smaller error in all 12 cases at the first checkpoint and in 8 at the second. All restarts reached their iteration limits. This comparison measures performance at fixed budgets and leaves convergence open.
 
 ## Project files
 
-| File | What to open it for |
+| File | Contents |
 |---|---|
-| [Final report](ENM5310_Final_Report.pdf) | Methods, experimental results, failure analysis and references |
-| [Standalone notebook](ENM5310_Burgers.ipynb) | Read the executed analysis, inspect the implementation, regenerate the figures or retrain all variants |
-| [Full project archive](ENM5310_Burgers_Project.zip) | Python source files, dependency versions, recorded runs, parameter checkpoints, tables, figures and LaTeX source |
+| [Final report](ENM5310_Final_Report.pdf) | Method, controlled comparisons, failure analysis and references |
+| [Executed notebook](ENM5310_Burgers.ipynb) | Standalone analysis and optional retraining in Jupyter or Colab |
+| [Python sources](src/) | Readable implementation, checks and dependency versions |
+| [Full project archive](ENM5310_Burgers_Project.zip) | All inputs, Python scripts, fitted parameters, traces, tables, figures, notebook, report and LaTeX sources |
 
 ## Run the notebook
 
-1. Download the notebook above and open it in [Google Colab](https://colab.research.google.com/) using **File → Upload notebook**, or open it in Jupyter.
-2. Keep `FULL_RETRAIN = False` and select **Run all**. This regenerates the observations, refits the 12 classical cases, evaluates the 12 primary PINN checkpoints and rebuilds the figures. The ablations and longer training runs use the recorded results.
-3. For a complete training run, set `FULL_RETRAIN = True` and run all cells again. This includes the independent penalty selection, 48 neural fits and three optimization restarts. This mode takes considerably longer.
+1. Download the notebook and use **File → Upload notebook** in [Google Colab](https://colab.research.google.com/), or open it locally in Jupyter.
+2. Leave `FULL_RETRAIN = False` and run all cells on a CPU. Replay regenerates the reference checks, estimates the PDE coefficients and evaluates archived neural fits. Section 9 compares training budgets and resolves errors near the central transition.
+3. Set `FULL_RETRAIN = True` only to repeat all training, which can take hours. No external dataset or cloud credentials are needed.
 
-The notebook contains all required data-generation routines and recorded primary weights. No other downloads are needed for replay apart from any missing Python packages.
+## Reproduce from Python
 
-## Run the source locally
+Extract the full project archive and open the README in the extracted directory. It lists the commands for checking the supplied results, regenerating plots, changing the number of iterations and training from scratch. The source directory on GitHub is a browsable copy of the scripts. Stored parameters and all measurement files are in the archive.
 
-Download and extract the full project archive. Open the enclosed `ENM5310_Burgers` directory in a terminal. The tested environment was Python 3.12 on Linux with CPU execution.
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python check_results.py
-python analysis.py
-```
-
-For a new full training run, use `python reproduce.py --out reproduction --workers 1` from that same directory. The inner README describes the settings, file formats and checks.
-
-## Main finding
-
-The numerical estimator had lower viscosity error in all 12 paired trials. Across these trials the median absolute relative error was 4.47% for the PDE estimator and 40.13% for the inverse PINN. All 48 neural fits reached the specified L-BFGS-B iteration limit. The report examines the effects of residual weighting, prior removal and additional training.
+The initial experiment uses 800 Adam steps followed by 1,000 L-BFGS-B steps. Every primary fit was then restarted once with fresh optimizer memory. Only the two 200-site, seed 11 fits were followed to 13,000 iterations. Two controls repeat that pair without a restart through 6,000 iterations. The same standardized noise is reused across noise levels, so the 12 comparisons are dependent.
